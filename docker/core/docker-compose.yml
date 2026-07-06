@@ -42,7 +42,7 @@ services:
       SERVER_PORT: 8081
       APP_TIMEZONE: ${TZ:-America/Guayaquil}
 
-      IDENTITY_DB_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${IDENTITY_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci
+      IDENTITY_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${IDENTITY_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       IDENTITY_DB_USER: ${MYSQL_USER}
       IDENTITY_DB_PASSWORD: ${MYSQL_PASSWORD}
 
@@ -99,7 +99,7 @@ services:
       SERVER_PORT: 8082
       APP_TIME_ZONE: ${TZ:-America/Guayaquil}
 
-      CUSTOMER_DB_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${CUSTOMER_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci
+      CUSTOMER_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${CUSTOMER_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       CUSTOMER_DB_USER: ${MYSQL_USER}
       CUSTOMER_DB_PASSWORD: ${MYSQL_PASSWORD}
 
@@ -138,7 +138,7 @@ services:
       SERVER_PORT: 8083
       APP_TIME_ZONE: ${TZ:-America/Guayaquil}
 
-      ADMIN_DB_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${ADMIN_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci
+      ADMIN_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${ADMIN_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       ADMIN_DB_USER: ${MYSQL_USER}
       ADMIN_DB_PASSWORD: ${MYSQL_PASSWORD}
 
@@ -174,7 +174,7 @@ services:
       SERVER_PORT: 8084
       APP_TIMEZONE: ${TZ:-America/Guayaquil}
 
-      ACCOUNTING_DB_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${ACCOUNTING_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci
+      ACCOUNTING_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${ACCOUNTING_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       ACCOUNTING_DB_USER: ${MYSQL_USER}
       ACCOUNTING_DB_PASSWORD: ${MYSQL_PASSWORD}
 
@@ -258,7 +258,7 @@ services:
       SPRING_APPLICATION_NAME: notification-service
       SERVER_PORT: 8087
 
-      NOTIFICATION_DB_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${NOTIFICATION_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci
+      NOTIFICATION_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${NOTIFICATION_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       NOTIFICATION_DB_USERNAME: ${MYSQL_USER}
       NOTIFICATION_DB_USER: ${MYSQL_USER}
       NOTIFICATION_DB_PASSWORD: ${MYSQL_PASSWORD}
@@ -310,7 +310,7 @@ services:
       SERVER_PORT: 8085
       APP_TIMEZONE: ${TZ:-America/Guayaquil}
 
-      ACCOUNT_DB_URL: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${ACCOUNT_DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci
+      ACCOUNT_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${ACCOUNT_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       ACCOUNT_DB_USER: ${MYSQL_USER}
       ACCOUNT_DB_PASSWORD: ${MYSQL_PASSWORD}
 
