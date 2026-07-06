@@ -1,0 +1,216 @@
+{
+  "users": [
+    {
+      "name": "guest",
+      "password_hash": "3dhqoSQXlqwT0BZ505QU9Il9bPlXgQVp7gwtNgW0lYQjR/Qh",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "guest",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "switch.payment.lines.direct",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.settlement.exchange",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.clearing.exchange",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.billing.exchange",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "switch.batch.billing-completed.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.settlement.on-us.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.clearing.off-us.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.settlement.completed.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.reporting.payment-lines-observer.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.reporting.on-us-completed.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.reporting.line-rejected.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.clearing.included.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.billing.batch-completed.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "switch.reporting.billing-completed.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "switch.payment.lines.direct",
+      "vhost": "/",
+      "destination": "switch.reporting.payment-lines-observer.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.requested",
+      "arguments": {}
+    },
+    {
+      "source": "switch.payment.lines.direct",
+      "vhost": "/",
+      "destination": "switch.settlement.on-us.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.on-us",
+      "arguments": {}
+    },
+    {
+      "source": "switch.payment.lines.direct",
+      "vhost": "/",
+      "destination": "switch.clearing.off-us.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.off-us",
+      "arguments": {}
+    },
+    {
+      "source": "switch.payment.lines.direct",
+      "vhost": "/",
+      "destination": "switch.reporting.line-rejected.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.rejected",
+      "arguments": {}
+    },
+    {
+      "source": "switch.settlement.exchange",
+      "vhost": "/",
+      "destination": "switch.settlement.completed.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.on-us.completed",
+      "arguments": {}
+    },
+    {
+      "source": "switch.settlement.exchange",
+      "vhost": "/",
+      "destination": "switch.reporting.on-us-completed.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.on-us.completed",
+      "arguments": {}
+    },
+    {
+      "source": "switch.clearing.exchange",
+      "vhost": "/",
+      "destination": "switch.clearing.included.queue",
+      "destination_type": "queue",
+      "routing_key": "payment.line.off-us.included",
+      "arguments": {}
+    },
+    {
+      "source": "switch.billing.exchange",
+      "vhost": "/",
+      "destination": "switch.billing.batch-completed.queue",
+      "destination_type": "queue",
+      "routing_key": "batch.lines.completed",
+      "arguments": {}
+    },
+    {
+      "source": "switch.billing.exchange",
+      "vhost": "/",
+      "destination": "switch.reporting.billing-completed.queue",
+      "destination_type": "queue",
+      "routing_key": "billing.completed",
+      "arguments": {}
+    },
+    {
+      "source": "switch.billing.exchange",
+      "vhost": "/",
+      "destination": "switch.batch.billing-completed.queue",
+      "destination_type": "queue",
+      "routing_key": "billing.completed",
+      "arguments": {}
+    }
+  ]
+}
