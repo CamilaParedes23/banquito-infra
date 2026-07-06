@@ -3,6 +3,10 @@ services:
     image: rabbitmq:3.13-management
     container_name: banquito-switch-rabbitmq
     restart: unless-stopped
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+
     entrypoint:
       - sh
       - -c
@@ -14,7 +18,7 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-guest}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
       interval: 15s
       timeout: 20s
       retries: 10
