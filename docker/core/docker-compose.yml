@@ -258,6 +258,8 @@ services:
       SPRING_APPLICATION_NAME: notification-service
       SERVER_PORT: 8087
 
+      FLYWAY_REPAIR_ON_MIGRATE: "true"
+
       NOTIFICATION_DB_URL: "jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:-3306}/${NOTIFICATION_DB_NAME}?useSSL=true&verifyServerCertificate=false&allowPublicKeyRetrieval=true&serverTimezone=America/Guayaquil&useUnicode=true&characterEncoding=utf8&connectionCollation=utf8mb4_unicode_ci"
       NOTIFICATION_DB_USERNAME: ${MYSQL_USER}
       NOTIFICATION_DB_USER: ${MYSQL_USER}

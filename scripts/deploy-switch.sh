@@ -52,9 +52,7 @@ case "$SERVICE" in
         docker compose up -d
         echo -e "${GREEN} Todos los servicios desplegados${NC}"
         ;;
-    routing-service|banquito-sw-enrutamiento|enrutamiento)
-        deploy_service "routing-service"
-        ;;
+
     billing-service|banquito-sw-facturacion|facturacion)
         deploy_service "billing-service"
         ;;
@@ -75,7 +73,7 @@ case "$SERVICE" in
         ;;
     *)
         echo -e "${RED} Servicio no reconocido: $SERVICE${NC}"
-        echo -e "${YELLOW}Servicios disponibles: all, routing-service (enrutamiento), billing-service (facturacion), batch-service (lotes), on-us-settlement-service (pagos-internos), reporting-service (reportes), rabbitmq, sftp-service (sftp)${NC}"
+        echo -e "${YELLOW}Servicios disponibles: all, billing-service (facturacion), batch-service (lotes), on-us-settlement-service (pagos-internos), reporting-service (reportes), rabbitmq, sftp-service (sftp)${NC}"
         exit 1
         ;;
 esac

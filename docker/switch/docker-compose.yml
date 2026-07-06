@@ -14,13 +14,15 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-guest}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
     healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 15s
       timeout: 20s
       retries: 10
       start_period: 180s
     volumes:
       - switch_rabbitmq_data:/var/lib/rabbitmq
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
     networks:
       - banquito-switch-network
     logging:
@@ -52,28 +54,26 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      RABBIT_EXCHANGE_BATCH: switch.batch.exchange
+      RABBIT_EXCHANGE_PAYMENT_LINES: switch.payment.lines.direct
       RABBIT_EXCHANGE_BILLING: switch.billing.exchange
-      RABBIT_QUEUE_ROUTING_PAYMENT_LINES: switch.routing.payment-lines.queue
       RABBIT_QUEUE_BATCH_BILLING_COMPLETED: switch.batch.billing-completed.queue
       RABBIT_ROUTING_KEY_PAYMENT_LINE_REQUESTED: payment.line.requested
+      RABBIT_ROUTING_KEY_PAYMENT_LINE_ON_US: payment.line.on-us
+      RABBIT_ROUTING_KEY_PAYMENT_LINE_OFF_US: payment.line.off-us
+      RABBIT_ROUTING_KEY_PAYMENT_LINE_REJECTED: payment.line.rejected
       RABBIT_ROUTING_KEY_BILLING_COMPLETED: billing.completed
       CORE_KONG_BASE_URL: ${CORE_KONG_BASE_URL:-http://banquito-kong-gateway:8000}
       CORE_KONG_AUTH_TOKEN: ${CORE_KONG_AUTH_TOKEN:-}
       CORE_KONG_CLIENT_TOKEN_ENABLED: ${CORE_KONG_CLIENT_TOKEN_ENABLED:-true}
       CORE_KONG_CLIENT_ID: ${CORE_KONG_CLIENT_ID:-switch-pagos-internos-service}
       CORE_KONG_CLIENT_SECRET: ${CORE_KONG_CLIENT_SECRET}
-      CORE_KONG_REQUIRED_SCOPE: ${CORE_KONG_REQUIRED_SCOPE:-core.reserve.consume}
-      CORE_KONG_CUSTOMER_REQUIRED_SCOPE: ${CORE_KONG_CUSTOMER_REQUIRED_SCOPE:-customer.read}
-      CORE_KONG_ACCOUNT_REQUIRED_SCOPE: ${CORE_KONG_ACCOUNT_REQUIRED_SCOPE:-account.read}
+      CORE_KONG_REQUIRED_SCOPE: ${CORE_KONG_REQUIRED_SCOPE:-core.reserve.create}
+      CORE_KONG_COMPANY_ACCOUNT_VALIDATION_PATH: ${CORE_KONG_COMPANY_ACCOUNT_VALIDATION_PATH:-/api/v1/switch-core/company-account-validation}
+      CORE_KONG_COMPANY_ACCOUNT_VALIDATION_REQUIRED_SCOPE: ${CORE_KONG_COMPANY_ACCOUNT_VALIDATION_REQUIRED_SCOPE:-core.reserve.create}
       CORE_KONG_RESERVATION_CREATE_REQUIRED_SCOPE: ${CORE_KONG_RESERVATION_CREATE_REQUIRED_SCOPE:-core.reserve.create}
       CORE_KONG_CLIENT_TOKEN_PATH: ${CORE_KONG_CLIENT_TOKEN_PATH:-/api/v1/auth/client-token}
       CORE_KONG_CLIENT_TOKEN_REFRESH_SKEW_SECONDS: ${CORE_KONG_CLIENT_TOKEN_REFRESH_SKEW_SECONDS:-60}
-      CORE_KONG_CUSTOMERS_BY_IDENTIFICATION_PATH: ${CORE_KONG_CUSTOMERS_BY_IDENTIFICATION_PATH:-/api/v1/customers/by-identification/{identification}}
-      CORE_KONG_ACCOUNT_BY_NUMBER_PATH: ${CORE_KONG_ACCOUNT_BY_NUMBER_PATH:-/api/v1/accounts/{accountNumber}}
       CORE_SWITCH_DEFAULT_ACCOUNTING_DATE: ${CORE_SWITCH_DEFAULT_ACCOUNTING_DATE:-}
-      CORE_KONG_COMPANY_ACCOUNT_VALIDATION_PATH: ${CORE_KONG_COMPANY_ACCOUNT_VALIDATION_PATH}
-      CORE_KONG_COMPANY_ACCOUNT_VALIDATION_REQUIRED_SCOPE: ${CORE_KONG_COMPANY_ACCOUNT_VALIDATION_REQUIRED_SCOPE}
       GRPC_SERVER_PORT: 9091
       SWITCH_FILES_OUTPUT_DIRECTORY: /app/output
     volumes:
@@ -81,35 +81,6 @@ services:
     networks:
       - banquito-switch-network
       - banquito-net
-    logging:
-      options:
-        max-size: ${DOCKER_LOG_MAX_SIZE:-10m}
-        max-file: ${DOCKER_LOG_MAX_FILE:-5}
-
-  routing-service:
-    image: andrescarrillo2001/banquito-sw-enrutamiento:prod
-    container_name: banquito-switch-routing-service
-    restart: unless-stopped
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    expose:
-      - "8082"
-    environment:
-      SERVER_PORT: 8082
-      DB_URL: jdbc:postgresql://${DB_HOST}:${DB_PORT:-5432}/SWITCH_ENRUTAMIENTO_DB${DB_JDBC_OPTIONS:-?sslmode=require}
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
-      SPRING_SQL_INIT_MODE: ${SPRING_SQL_INIT_MODE:-never}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-validate}
-      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE:-3}
-      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE:-1}
-      RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: 5672
-      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-    networks:
-      - banquito-switch-network
     logging:
       options:
         max-size: ${DOCKER_LOG_MAX_SIZE:-10m}
@@ -187,13 +158,13 @@ services:
       CORE_KONG_CLIENT_TOKEN_ENABLED: ${CORE_KONG_CLIENT_TOKEN_ENABLED:-true}
       CORE_KONG_CLIENT_ID: ${CORE_KONG_CLIENT_ID:-switch-pagos-internos-service}
       CORE_KONG_CLIENT_SECRET: ${CORE_KONG_CLIENT_SECRET}
-      CORE_KONG_REQUIRED_SCOPE: ${CORE_KONG_SERVICE_FEE_REQUIRED_SCOPE:-core.reserve.consume}
-      CORE_KONG_SERVICE_FEE_REQUIRED_SCOPE: ${CORE_KONG_SERVICE_FEE_REQUIRED_SCOPE:-core.reserve.consume}
+      CORE_KONG_REQUIRED_SCOPE: ${CORE_KONG_SERVICE_FEE_REQUIRED_SCOPE:-core.reserve.fee}
+      CORE_KONG_SERVICE_FEE_REQUIRED_SCOPE: ${CORE_KONG_SERVICE_FEE_REQUIRED_SCOPE:-core.reserve.fee}
       CORE_KONG_CLIENT_TOKEN_PATH: ${CORE_KONG_CLIENT_TOKEN_PATH:-/api/v1/auth/client-token}
       CORE_KONG_CLIENT_TOKEN_REFRESH_SKEW_SECONDS: ${CORE_KONG_CLIENT_TOKEN_REFRESH_SKEW_SECONDS:-60}
       CORE_SWITCH_DEFAULT_ACCOUNTING_DATE: ${CORE_SWITCH_DEFAULT_ACCOUNTING_DATE:-}
-      SWITCH_BILLING_FALLBACK_COMPANY_RUC: ${SWITCH_BILLING_FALLBACK_COMPANY_RUC:-1790012345001}
-      SWITCH_BILLING_FALLBACK_SOURCE_ACCOUNT_NUMBER: ${SWITCH_BILLING_FALLBACK_SOURCE_ACCOUNT_NUMBER:-2200012345}
+      SWITCH_BILLING_FALLBACK_COMPANY_RUC: ${SWITCH_BILLING_FALLBACK_COMPANY_RUC:-1792103456001}
+      SWITCH_BILLING_FALLBACK_SOURCE_ACCOUNT_NUMBER: ${SWITCH_BILLING_FALLBACK_SOURCE_ACCOUNT_NUMBER:-0010000010599}
     networks:
       - banquito-switch-network
       - banquito-net
@@ -226,8 +197,7 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
-      RABBIT_EXCHANGE_BATCH: switch.batch.exchange
-      RABBIT_EXCHANGE_ROUTING: switch.routing.exchange
+      RABBIT_EXCHANGE_PAYMENT_LINES: switch.payment.lines.direct
       RABBIT_EXCHANGE_SETTLEMENT: switch.settlement.exchange
       RABBIT_EXCHANGE_CLEARING: switch.clearing.exchange
       RABBIT_EXCHANGE_BILLING: switch.billing.exchange
@@ -240,7 +210,7 @@ services:
       RABBIT_QUEUE_REPORTING_BILLING_COMPLETED: switch.reporting.billing-completed.queue
       RABBIT_ROUTING_KEY_PAYMENT_LINE_REQUESTED: payment.line.requested
       RABBIT_ROUTING_KEY_ON_US_COMPLETED: payment.line.on-us.completed
-      RABBIT_ROUTING_KEY_ROUTED_OFF_US: payment.line.routed.off-us
+      RABBIT_ROUTING_KEY_ROUTED_OFF_US: payment.line.off-us
       RABBIT_ROUTING_KEY_OFF_US_INCLUDED: payment.line.off-us.included
       RABBIT_ROUTING_KEY_LINE_REJECTED: payment.line.rejected
       RABBIT_ROUTING_KEY_BATCH_LINES_COMPLETED: batch.lines.completed
@@ -282,8 +252,13 @@ services:
       SFTP_ENABLED: ${SFTP_ENABLED:-true}
       SFTP_PORT: 2222
       SFTP_USER_EMPRESA_SIERRAAZUL_USERNAME: ${SFTP_USER_EMPRESA_SIERRAAZUL_USERNAME:-empresa.sierraazul}
-      SFTP_USER_EMPRESA_SIERRAAZUL_PASSWORD: ${SFTP_USER_EMPRESA_SIERRAAZUL_PASSWORD:-Password123!}
+      SFTP_USER_EMPRESA_SIERRAAZUL_PASSWORD: ${SFTP_USER_EMPRESA_SIERRAAZUL_PASSWORD}
       SFTP_USER_EMPRESA_SIERRAAZUL_COMPANY_RUC: ${SFTP_USER_EMPRESA_SIERRAAZUL_COMPANY_RUC:-1792103456001}
+      SFTP_USER_EMPRESA_SIERRAAZUL_CUSTOMER_UUID: ${SFTP_USER_EMPRESA_SIERRAAZUL_CUSTOMER_UUID:-3f26a20e-c149-5666-84b9-7c8ce0ed2712}
+      SFTP_CORE_AUTH_BASE_URL: ${SFTP_CORE_AUTH_BASE_URL:-http://banquito-kong-gateway:8000}
+      SFTP_CORE_AUTH_LOGIN_PATH: ${SFTP_CORE_AUTH_LOGIN_PATH:-/api/v1/auth/login}
+      SFTP_CORE_AUTH_LOGOUT_PATH: ${SFTP_CORE_AUTH_LOGOUT_PATH:-/api/v1/auth/logout}
+      SFTP_CORE_AUTH_ALLOWED_ROLES: ${SFTP_CORE_AUTH_ALLOWED_ROLES:-CLIENTE_EMPRESA_PAGOS_MASIVOS,CLIENTE_EMPRESA}
       SFTP_BASE_DIRECTORY: /app/sftp
       SFTP_UPLOAD_DIRECTORY: /app/sftp/upload
       SFTP_PROCESSED_DIRECTORY: /app/sftp/processed
@@ -294,6 +269,7 @@ services:
       - switch_sftp_data:/app/sftp
     networks:
       - banquito-switch-network
+      - banquito-net
     logging:
       options:
         max-size: ${DOCKER_LOG_MAX_SIZE:-10m}
